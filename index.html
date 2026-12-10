@@ -230,6 +230,17 @@ dialog .x{position:absolute;top:14px;right:16px;border:0;background:none;font-si
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 14px}
 .chips span{font-size:12px;font-weight:500;color:var(--text2);background:var(--panel);border-radius:999px;padding:4px 10px}
 .chips b{color:var(--text);font-weight:600}
+/* monochrome configurator: black outline for the selection, no orange, no dot */
+.cfg .opt[aria-checked=true]{border-color:var(--text);box-shadow:0 0 0 1px var(--text);background:#fff}
+.cfg .opt[aria-checked=true]::after{content:none}
+.cfg .opt[aria-checked=true] .ic{background:var(--text);color:#fff}
+.cfg .opt strong{padding-right:0}
+.cfg .opt:focus-visible{outline-color:var(--text)}
+.cfg-h .eyebrow{color:var(--text2)}
+.gh i{color:var(--text);background:var(--panel)}
+.lock{color:var(--text2)}.lock::before{background:var(--text)}
+.cfg-sum code{color:var(--text);background:var(--panel)}
+.readout b{color:var(--text)}
 .readout.pop b{animation:pop2 .45s cubic-bezier(.2,.7,.2,1)}
 @keyframes pop2{40%{transform:scale(1.35)}}
 .readout b{display:inline-block}

@@ -178,6 +178,38 @@ dialog .x{position:absolute;top:14px;right:16px;border:0;background:none;font-si
 #hero .lead{margin-top:8px;font-size:clamp(15px,1.3vw,18px);max-width:620px}
 #hero .cta{margin-top:16px}
 
+/* hero: 3D stage + configurator side by side */
+#hero{height:auto;min-height:calc(100svh - 57px)}
+.hrow{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:20px;margin-top:clamp(16px,3vh,32px)}
+#hero .hrow .stage{margin-top:0;min-height:460px}
+.readout{position:absolute;top:16px;left:16px;z-index:2;font-size:13px;font-weight:500;color:var(--text2);background:rgba(255,255,255,.8);backdrop-filter:blur(12px);padding:7px 14px;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.readout b{font:700 15px "Space Grotesk",sans-serif;color:var(--accent)}.readout span{margin:0 4px;opacity:.5}
+.cfg{background:#fff;border:1px solid var(--line);border-radius:28px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.cfg-h .eyebrow{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+.cfg-h h3{font-size:22px}
+.gh{font:600 13px Inter,sans-serif;color:var(--text);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.gh i{font:600 11px "Space Grotesk",sans-serif;font-style:normal;color:var(--accent);background:#FFE9DC;border-radius:6px;padding:2px 6px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cfg .opt{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3px;margin:0;padding:11px 13px;border-radius:12px;position:relative;transition:border-color .15s,box-shadow .15s,opacity .2s}
+.cfg .opt strong{font-size:14px;line-height:1.25}
+.cfg .opt small{font-size:12px;line-height:1.35}
+.cfg .opt[aria-checked=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:#FFF8F3}
+.cfg .opt[aria-checked=true]::after{content:"";position:absolute;top:11px;right:11px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.cfg .opt:disabled{opacity:.55;background:repeating-linear-gradient(-45deg,#fff 0 6px,#F4F5F6 6px 12px)}
+.cfg .opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lock{font-size:12px;color:#B4430A;margin-top:6px;display:none}
+.lock.on{display:block}
+.cfg-sum{margin-top:auto;border-top:1px solid var(--line);padding-top:14px}
+.cfg-sum p{font-size:12px;color:var(--text2);text-transform:uppercase;letter-spacing:.08em}
+.cfg-sum strong{display:block;font:600 16px "Space Grotesk",sans-serif;margin:4px 0 12px}
+.cfg-sum .btn{width:100%;text-align:center}
+@media(max-width:980px){
+  #hero{height:auto;min-height:0}
+  .hrow{grid-template-columns:1fr}
+  #hero .hrow .stage{height:min(52vh,420px);min-height:300px;flex:none}
+}
+@media(max-width:420px){.seg{grid-template-columns:1fr}}
+
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .card{background:#fff;border-radius:24px;padding:36px;border:1.5px solid transparent}
 .card h3{font-size:36px;font-weight:700;margin:0 0 20px}
@@ -225,9 +257,55 @@ dialog .x{position:absolute;top:14px;right:16px;border:0;background:none;font-si
     <p class="lead">Record human demonstrations for robot learning.</p>
     <div class="cta"><a class="btn" href="#contact">Contact us</a><a class="btn ghost" href="#setups">Choose your setup</a></div>
   </div>
+  <div class="hrow">
   <div class="stage">
+    <div class="readout" aria-live="polite"><b id="camCount">8</b> cameras <span>·</span> 1 clock <span>·</span> &lt; 1 µs sync</div>
     <model-viewer id="hview" src="kit/models/setup1_kit.glb" alt="Halo head module and two Tenax grippers" camera-controls auto-rotate auto-rotate-delay="0" rotation-per-second="16deg" interaction-prompt="none" shadow-intensity="0.7" exposure="1.1" camera-orbit="180deg 68deg auto" disable-zoom></model-viewer>
     <p class="hint">Drag to rotate</p>
+  </div>
+
+  <aside class="cfg" id="configure" aria-label="Configure your rig">
+    <div class="cfg-h"><span class="eyebrow">Configurator</span><h3>Build your capture rig</h3></div>
+
+    <div class="grp" role="radiogroup" aria-labelledby="g-head">
+      <p class="gh" id="g-head"><i>01</i>Head perception</p>
+      <div class="seg" data-k="head">
+        <button class="opt" role="radio" data-v="halo6" aria-checked="true"><strong>Halo 6-Cam Array</strong><small>Stereo pair + 4 wide fisheyes, frame-locked egocentric coverage</small></button>
+        <button class="opt" role="radio" data-v="stereo" aria-checked="false"><strong>Stereo Head</strong><small>Wide-baseline stereo for dense metric depth</small></button>
+      </div>
+    </div>
+
+    <div class="grp" role="radiogroup" aria-labelledby="g-wrist">
+      <p class="gh" id="g-wrist"><i>02</i>Wrist vision</p>
+      <div class="seg" data-k="wrist">
+        <button class="opt" role="radio" data-v="mono" aria-checked="true"><strong>Mono Wrist Cam</strong><small>Global-shutter 720p60 + IMU, on the shared clock</small></button>
+        <button class="opt" role="radio" data-v="stereo" aria-checked="false"><strong>Stereo Wrist Cam</strong><small>Fingertip-range depth for contact-rich manipulation</small></button>
+      </div>
+      <p class="lock" id="wristLock">Halo 6-Cam pairs with the mono wrist cam, so stereo is locked.</p>
+    </div>
+
+    <div class="grp" role="radiogroup" aria-labelledby="g-force">
+      <p class="gh" id="g-force"><i>03</i>Finger force sensing</p>
+      <div class="seg" data-k="force">
+        <button class="opt" role="radio" data-v="force" aria-checked="true"><strong>Force-Sensing Fingers</strong><small>Per-finger contact force, streamed in sync with vision</small></button>
+        <button class="opt" role="radio" data-v="none" aria-checked="false"><strong>Vision-Only Fingers</strong><small>Soft TPU, lighter, zero calibration</small></button>
+      </div>
+    </div>
+
+    <div class="grp" role="radiogroup" aria-labelledby="g-gap">
+      <p class="gh" id="g-gap"><i>04</i>Grip-width sensing</p>
+      <div class="seg" data-k="gap">
+        <button class="opt" role="radio" data-v="aruco" aria-checked="true"><strong>ArUco Fiducials</strong><small>Grip width solved from video, no extra electronics</small></button>
+        <button class="opt" role="radio" data-v="encoder" aria-checked="false"><strong>Magnetic Encoder</strong><small>Absolute width readout, no line of sight needed</small></button>
+      </div>
+    </div>
+
+    <div class="cfg-sum">
+      <p>Your build</p>
+      <strong id="cfgSum">Halo 6-Cam · Mono wrist · Force fingers · ArUco</strong>
+      <a class="btn" href="#contact" id="cfgCta">Request this build</a>
+    </div>
+  </aside>
   </div>
 </div></section>
 
@@ -375,10 +453,38 @@ dialog .x{position:absolute;top:14px;right:16px;border:0;background:none;font-si
 </dialog>
 
 <script>
+// configurator: Halo 6-Cam head only pairs with the mono wrist cam
+const cfg = {head: 'halo6', wrist: 'mono', force: 'force', gap: 'aruco'};
+const NAMES = {head: {halo6: 'Halo 6-Cam', stereo: 'Stereo head'}, wrist: {mono: 'Mono wrist', stereo: 'Stereo wrist'}, force: {force: 'Force fingers', none: 'Vision-only fingers'}, gap: {aruco: 'ArUco', encoder: 'Magnetic encoder'}};
+function renderCfg() {
+  const locked = cfg.head === 'halo6';
+  if (locked) cfg.wrist = 'mono';
+  document.querySelectorAll('.seg').forEach(seg => seg.querySelectorAll('.opt').forEach(b => {
+    b.setAttribute('aria-checked', cfg[seg.dataset.k] === b.dataset.v);
+    b.tabIndex = cfg[seg.dataset.k] === b.dataset.v ? 0 : -1;
+  }));
+  const ws = document.querySelector('[data-k="wrist"] [data-v="stereo"]');
+  ws.disabled = locked; ws.title = locked ? 'Not available with the Halo 6-Cam head' : '';
+  document.getElementById('wristLock').classList.toggle('on', locked);
+  document.getElementById('cfgSum').textContent = Object.keys(cfg).map(k => NAMES[k][cfg[k]]).join(' · ');
+  document.getElementById('camCount').textContent = (cfg.head === 'halo6' ? 6 : 2) + 2 * (cfg.wrist === 'mono' ? 1 : 2);
+}
+document.querySelectorAll('.seg').forEach(seg => {
+  seg.onclick = e => { const b = e.target.closest('.opt'); if (b && !b.disabled) { cfg[seg.dataset.k] = b.dataset.v; renderCfg(); } };
+  seg.onkeydown = e => { // arrow keys move within a radio group
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+    const opts = [...seg.querySelectorAll('.opt:not(:disabled)')], next = opts[(opts.indexOf(document.activeElement) + 1) % opts.length];
+    e.preventDefault(); cfg[seg.dataset.k] = next.dataset.v; renderCfg(); next.focus();
+  };
+});
+renderCfg();
+
 // demo dialog
 const demo = document.getElementById('demo'), form = document.getElementById('demoForm'), done = document.getElementById('demoDone');
 document.querySelectorAll('a[href="#contact"].btn').forEach(a => a.onclick = e => {
-  e.preventDefault(); form.hidden = false; done.hidden = true; demo.showModal();
+  e.preventDefault(); form.hidden = false; done.hidden = true;
+  if (a.id === 'cfgCta') form.message.value = 'Build: ' + document.getElementById('cfgSum').textContent;
+  demo.showModal();
 });
 demo.onclick = e => { if (e.target === demo) demo.close(); };
 const SEND_TO = 'https://formsubmit.co/ajax/contact@peaklabs.live'; // ponytail: FormSubmit relays to the inbox; swap the address for its hashed alias to hide it from the page source

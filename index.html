@@ -220,7 +220,13 @@ dialog .x{position:absolute;top:14px;right:16px;border:0;background:none;font-si
 .cfg .opt strong{padding-right:14px}
 .cfg .opt:disabled strong{padding-right:0;margin-top:16px}
 .hrow{grid-template-columns:minmax(0,1fr) 450px}
-@media(max-width:980px){.hrow{grid-template-columns:1fr}}
+/* keep the 3D stage its own fixed size (like the Tenax/Halo viewers) instead of stretching to the panel;
+   model-viewer scales drag speed and framing by its height, so a tall stage made rotation feel wrong */
+.hrow{align-items:start}
+#hero .hrow .stage{position:sticky;top:76px;height:min(560px,calc(100svh - 96px));min-height:420px}
+#hero .hrow .stage model-viewer{height:100%}
+@media(max-width:980px){.hrow{grid-template-columns:1fr}#hero .hrow .stage{position:relative;top:0;height:min(52vh,460px);min-height:300px}}
+@media(max-width:600px){#hero .hrow .stage{height:340px;min-height:0}}
 .cfg .opt:disabled .ic{background:#ECEDEF;color:#A6ABB0}
 .cfg .opt:disabled::before{content:"Locked";position:absolute;top:9px;right:9px;font:600 10px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#8A8F95;background:#fff;border:1px solid var(--line);border-radius:999px;padding:1px 7px}
 .lock{display:flex;align-items:center;gap:6px;max-height:0;opacity:0;overflow:hidden;transition:max-height .25s,opacity .25s,margin .25s;margin-top:0}
